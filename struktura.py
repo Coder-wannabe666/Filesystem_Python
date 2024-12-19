@@ -10,28 +10,54 @@ class NoSizeError(Exception):
         self.size = size
 
 
+class NegativeSizeError(Exception):
+    def __init__(self, size):
+        super().__init__("Size Cannot be negative")
+        self.size = size
+
+
+class EmptyNameError(Exception):
+    def __init__(self, name):
+        super().__init__("Name cannot be empty")
+        self.name = name
+
+
 class Folder():
-    def __init__(self, list_of_files=None):
+    def __init__(self, name=None, list_of_files=None):
         if not list_of_files:
             self._list_of_files = []
         else:
             self._list_of_files = list_of_files
+        if not name:
+            raise EmptyNameError(name)
+        else:
+            self._name = name
 
     @property
     def list_of_files(self):
         return self._list_of_files
 
+    @property
+    def name(self):
+        return self._name
+
 
 class File():
-    def __init__(self, type, size):
+    def __init__(self, type=None, size=None, name=None):
         if not type:
             raise NoTypeError(type)
         else:
             self._type = type
         if not size:
             raise NoSizeError(size)
+        elif size < 0:
+            raise NegativeSizeError(size)
         else:
             self._size = size
+        if not name:
+            raise EmptyNameError(name)
+        else:
+            self._name = name
 
     @property
     def type(self):
@@ -40,6 +66,10 @@ class File():
     @property
     def size(self):
         return self._size
+
+    @property
+    def name(self):
+        return self._name
 
 
 def main():
