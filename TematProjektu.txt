@@ -1,0 +1,9 @@
+Napisz prosty system plików o strukturze drzewiastej.
+W ramach tej struktury mogą znajdować się foldery oraz pliki.
+Program ma umożliwiać tworzenie/usuwanie/kopiowanie folderów i plików,
+przechodzenie po strukturze drzewiastej,
+wyświetlanie struktury drzewiastej,
+podgląd plików.
+Pliki mają określony typ oraz rozmiar.
+Program ma umożliwiać zliczenie liczby plików,
+folderów oraz całkowitego rozmiaru pliku w danym poddrzewie.
