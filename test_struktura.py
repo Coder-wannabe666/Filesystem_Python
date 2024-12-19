@@ -1,4 +1,4 @@
-from struktura import File, Folder, NoSizeError, NoTypeError, EmptyNameError, NegativeSizeError
+from struktura import File, Folder, NoSizeError, NoTypeError, EmptyNameError, NegativeSizeError, NoFileError
 import pytest
 
 
@@ -53,3 +53,50 @@ def test_Folder_set_up_empty_name():
 def test_Folder_str():
     folder = Folder(name="Główny")
     assert str(folder) == "Folder: Główny"
+
+
+def test_add_to_Folder():
+    folder = Folder(name="Główny")
+    albatros = File(type="py", size=60, name="albatros")
+    folder.add_to_folder(albatros)
+    assert folder.list_of_files == [albatros]
+    koczkodan = File(type="py", size=50, name="koczkodan")
+    folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
+    folder.add_to_folder(folder2)
+    assert folder.list_of_files == [albatros, folder2]
+
+
+def test_add_to_Folder_No_File():
+    folder = Folder(name="Główny")
+    with pytest.raises(NoFileError):
+        folder.add_to_folder()
+
+
+def test_remove_from_Folder():
+    folder = Folder(name="Główny")
+    albatros = File(type="py", size=60, name="albatros")
+    folder.add_to_folder(albatros)
+    koczkodan = File(type="py", size=50, name="koczkodan")
+    folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
+    folder.add_to_folder(folder2)
+    folder.remove_from_folder(albatros)
+    assert folder.list_of_files == [folder2]
+    folder.remove_from_folder(folder2)
+    assert folder.list_of_files == []
+
+
+def test_remove_from_Folder_No_file_to_remove():
+    folder = Folder(name="Główny")
+    with pytest.raises(NoFileError):
+        folder.remove_from_folder()
+
+
+def test_remove_from_Folder_No_such_file():
+    folder = Folder(name="Główny")
+    albatros = File(type="py", size=60, name="albatros")
+    folder.add_to_folder(albatros)
+    koczkodan = File(type="py", size=50, name="koczkodan")
+    folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
+    folder.add_to_folder(folder2)
+    with pytest.raises(FileNotFoundError):
+        folder.remove_from_folder(koczkodan)

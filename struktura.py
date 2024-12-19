@@ -22,13 +22,19 @@ class EmptyNameError(Exception):
         self.name = name
 
 
+class NoFileError(Exception):
+    def __init__(self, file):
+        super().__init__("File cannot be empty")
+        self.file = file
+
+
 class Folder():
     """
     Class Folder contains attributes:
     :param name: folder's name, default is None
     :type name: str
     :param list_of_files: list of files under folder, default is None
-    :type list_of_file: list
+    :type list_of_files: list
     """
     def __init__(self, name=None, list_of_files=None):
         if not list_of_files:
@@ -50,6 +56,21 @@ class Folder():
 
     def __str__(self):
         return f"Folder: {self.name}"
+
+    def add_to_folder(self, file=None):
+        if not file:
+            raise NoFileError(file)
+        else:
+            self.list_of_files.append(file)
+
+    def remove_from_folder(self, file=None):
+        if not file:
+            raise NoFileError(file)
+        else:
+            if file in self.list_of_files:
+                self.list_of_files.remove(file)
+            else:
+                raise FileNotFoundError("File not found in a list")
 
 
 class File():
