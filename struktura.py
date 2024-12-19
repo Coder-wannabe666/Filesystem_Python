@@ -23,6 +23,13 @@ class EmptyNameError(Exception):
 
 
 class Folder():
+    """
+    Class Folder contains attributes:
+    :param name: folder's name, default is None
+    :type name: str
+    :param list_of_files: list of files under folder, default is None
+    :type list_of_file: list
+    """
     def __init__(self, name=None, list_of_files=None):
         if not list_of_files:
             self._list_of_files = []
@@ -41,8 +48,20 @@ class Folder():
     def name(self):
         return self._name
 
+    def __str__(self):
+        return f"Folder: {self.name}"
+
 
 class File():
+    """
+    Class File contains attributes:
+    :param name: file's name, default is None
+    :type name: str
+    :param size: size of file, default is None
+    :type size: int
+    :param type: file's type, default is None
+    :type type: str
+    """
     def __init__(self, type=None, size=None, name=None):
         if not type:
             raise NoTypeError(type)
@@ -71,12 +90,15 @@ class File():
     def name(self):
         return self._name
 
+    def __str__(self):
+        return f"{self.name}.{self.type} ({self.size}B)"
+
 
 def main():
     _exit = True
     while _exit:
-        answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie")  # noqa E501
-        match answear:
+        answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
+        match int(answear):
             case 1:
                 pass
             case 2:
@@ -93,6 +115,8 @@ def main():
                 pass
             case 8:
                 pass
+            case 9:
+                _exit = False
 
 
 if __name__ == "__main__":

@@ -26,7 +26,12 @@ def test_File_set_up_Negative_size():
 
 def test_File_set_up_No_Type():
     with pytest.raises(NoTypeError):
-        File(name="albatros", size=-100)
+        File(name="albatros", size=100)
+
+
+def test_File_str():
+    albatros = File(type="py", size=60, name="albatros")
+    assert str(albatros) == "albatros.py (60B)"
 
 
 def test_Folder_set_up():
@@ -43,3 +48,8 @@ def test_Folder_set_up():
 def test_Folder_set_up_empty_name():
     with pytest.raises(EmptyNameError):
         Folder()
+
+
+def test_Folder_str():
+    folder = Folder(name="Główny")
+    assert str(folder) == "Folder: Główny"
