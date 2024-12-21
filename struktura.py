@@ -147,29 +147,30 @@ class FileSystem():
 
 
 def main():
-    # _exit = True
-    # while _exit:
-    #     answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
-    #     match int(answear):
-    #         case 1:
-    #             pass
-    #         case 2:
-    #             pass
-    #         case 3:
-    #             pass
-    #         case 4:
-    #             pass
-    #         case 5:
-    #             pass
-    #         case 6:
-    #             pass
-    #         case 7:
-    #             pass
-    #         case 8:
-    #             pass
-    #         case 9:
-    #             _exit = False
-    pass
+    _exit = True
+    while _exit:
+        answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
+        match answear:
+            case '1':
+                pass
+            case '2':
+                pass
+            case '3':
+                pass
+            case '4':
+                pass
+            case '5':
+                pass
+            case '6':
+                pass
+            case '7':
+                pass
+            case '8':
+                pass
+            case '9':
+                _exit = False
+            case _:
+                print("Nie istnieje taka możliwość")
 
 
 if __name__ == "__main__":
