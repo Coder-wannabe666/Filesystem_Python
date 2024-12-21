@@ -1,4 +1,4 @@
-from struktura import File, Folder, NoSizeError, NoTypeError, EmptyNameError, NegativeSizeError, NoFileError
+from struktura import File, Folder, NoSizeError, NoTypeError, EmptyNameError, NegativeSizeError, NoFileError, FileSystem
 import pytest
 
 
@@ -32,6 +32,11 @@ def test_File_set_up_No_Type():
 def test_File_str():
     albatros = File(type="py", size=60, name="albatros")
     assert str(albatros) == "albatros.py (60B)"
+
+
+def test_File_eq():
+    albatros = File(type="py", size=60, name="albatros")
+    assert albatros == File(type="py", size=60, name="albatros")
 
 
 def test_Folder_set_up():
@@ -100,3 +105,15 @@ def test_remove_from_Folder_No_such_file():
     folder.add_to_folder(folder2)
     with pytest.raises(FileNotFoundError):
         folder.remove_from_folder(koczkodan)
+
+
+def test_Folder_eq():
+    folder = Folder(name="Główny")
+    assert folder == Folder(name="Główny")
+
+
+def test_File_System_set_up():
+    file_system = FileSystem()
+    folder_root = Folder("root")
+    assert file_system.root == folder_root
+    assert file_system.current_folder == folder_root

@@ -72,6 +72,11 @@ class Folder():
             else:
                 raise FileNotFoundError("File not found in a list")
 
+    def __eq__(self, other):
+        if isinstance(other, Folder):
+            return self.name == other.name and self.list_of_files == other.list_of_files
+        return False
+
 
 class File():
     """
@@ -114,30 +119,57 @@ class File():
     def __str__(self):
         return f"{self.name}.{self.type} ({self.size}B)"
 
+    def __eq__(self, other):
+        if isinstance(other, File):
+            return self.name == other.name and self.size == other.size and self.type == other.type
+        return False
+
+
+class FileSystem():
+    """
+    Class FileSystem contains attributes:
+    :param root: File system root
+    :type root: class Folder
+    :param current_folder: current folder the system is in, default is None
+    :type current_folder: class Folder
+    """
+    def __init__(self):
+        self._root = Folder("root")
+        self._current_folder = self._root
+
+    @property
+    def root(self):
+        return self._root
+
+    @property
+    def current_folder(self):
+        return self._current_folder
+
 
 def main():
-    _exit = True
-    while _exit:
-        answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
-        match int(answear):
-            case 1:
-                pass
-            case 2:
-                pass
-            case 3:
-                pass
-            case 4:
-                pass
-            case 5:
-                pass
-            case 6:
-                pass
-            case 7:
-                pass
-            case 8:
-                pass
-            case 9:
-                _exit = False
+    # _exit = True
+    # while _exit:
+    #     answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
+    #     match int(answear):
+    #         case 1:
+    #             pass
+    #         case 2:
+    #             pass
+    #         case 3:
+    #             pass
+    #         case 4:
+    #             pass
+    #         case 5:
+    #             pass
+    #         case 6:
+    #             pass
+    #         case 7:
+    #             pass
+    #         case 8:
+    #             pass
+    #         case 9:
+    #             _exit = False
+    pass
 
 
 if __name__ == "__main__":
