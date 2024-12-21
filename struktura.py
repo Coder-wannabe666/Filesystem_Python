@@ -28,6 +28,12 @@ class NoFileError(Exception):
         self.file = file
 
 
+class ParentIsAFileError(Exception):
+    def __init__(self, parent):
+        super().__init__("parent canoot be a file")
+        self.parent = parent
+
+
 class Folder():
     """
     Class Folder contains attributes:
@@ -35,8 +41,10 @@ class Folder():
     :type name: str
     :param list_of_files: list of files under folder, default is None
     :type list_of_files: list
+    :param parent: folder's parent, default is None
+    :type parent: class Folder
     """
-    def __init__(self, name=None, list_of_files=None):
+    def __init__(self, name=None, list_of_files=None, parent=None):
         if not list_of_files:
             self._list_of_files = []
         else:
@@ -45,6 +53,9 @@ class Folder():
             raise EmptyNameError(name)
         else:
             self._name = name
+        if isinstance(parent, File):
+            raise ParentIsAFileError(parent)
+        self._parent = parent
 
     @property
     def list_of_files(self):
@@ -53,6 +64,10 @@ class Folder():
     @property
     def name(self):
         return self._name
+
+    @property
+    def parent(self):
+        return self._parent
 
     def __str__(self):
         return f"Folder: {self.name}"
@@ -72,9 +87,19 @@ class Folder():
             else:
                 raise FileNotFoundError("File not found in a list")
 
+    def get_from_folder(self, name):
+        if not name:
+            raise NoFileError(name)
+        for file in self.list_of_files:
+            if file.name == name:
+                return file
+            else:
+                return None
+                # raise FileNotFoundError("File not found in a list")
+
     def __eq__(self, other):
         if isinstance(other, Folder):
-            return self.name == other.name and self.list_of_files == other.list_of_files
+            return self.name == other.name and self.list_of_files == other.list_of_files and self.parent == other.parent
         return False
 
 
@@ -87,8 +112,10 @@ class File():
     :type size: int
     :param type: file's type, default is None
     :type type: str
+    :param parent: folder's parent, default is None
+    :type parent: class Folder
     """
-    def __init__(self, type=None, size=None, name=None):
+    def __init__(self, type=None, size=None, name=None, parent=None):
         if not type:
             raise NoTypeError(type)
         else:
@@ -103,6 +130,9 @@ class File():
             raise EmptyNameError(name)
         else:
             self._name = name
+        if isinstance(parent, File):
+            raise ParentIsAFileError(parent)
+        self._parent = parent
 
     @property
     def type(self):
@@ -116,12 +146,16 @@ class File():
     def name(self):
         return self._name
 
+    @property
+    def parent(self):
+        return self._parent
+
     def __str__(self):
         return f"{self.name}.{self.type} ({self.size}B)"
 
     def __eq__(self, other):
         if isinstance(other, File):
-            return self.name == other.name and self.size == other.size and self.type == other.type
+            return self.name == other.name and self.size == other.size and self.type == other.type and other.parent == self.parent
         return False
 
 
@@ -145,11 +179,40 @@ class FileSystem():
     def current_folder(self):
         return self._current_folder
 
+    @current_folder.setter
+    def current_folder(self, folder):
+        self._current_folder = folder
+
+    def create_folder(self, name):
+        try:
+            if self.current_folder.get_from_folder(name) is None:
+                self.current_folder.add_to_folder(Folder(name=name, parent=self.current_folder))
+        except FileNotFoundError:
+            self.current_folder.add_to_folder(Folder(name=name, parent=self.current_folder))
+
+    def create_file(self, name, type, size):
+        try:
+            if self.current_folder.get_from_folder(name) is None:
+                self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+        except FileNotFoundError:
+            self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+
+    def change_current_folder(self, folder_name):
+        if folder_name == "..":
+            if self.current_folder != self.root:
+                self.current_folder = self.current_folder.parent
+        else:
+            folder = self.current_folder.get_from_folder(folder_name)
+            if isinstance(folder, Folder):
+                self.current_folder = folder
+            else:
+                print(f"Folder '{folder_name}' nie istnieje.")
+
 
 def main():
     _exit = True
     while _exit:
-        answear = input("1: Idź w góre po strukturze\n2: Idź w dół po strukturze\n3: Zajmij się folderem\n4: Zajmij się plikiem\n5: Wyświetl strukturę\n6: Zlicz całkowitą liczbę plików\n7: Zlicz całkowitą liczbę folderów\n8: Zlicz całkowity rozmiar pliku w poddrzewie\n9: Wyjdź z programu\n")  # noqa E501
+        answear = input("1: Idź w góre po strukturze.\n2: Idź w dół po strukturze.\n3: Zajmij się folderem.\n4: Zajmij się plikiem.\n5: Wyświetl strukturę.\n6: Zlicz całkowitą liczbę plików.\n7: Zlicz całkowitą liczbę folderów.\n8: Zlicz całkowity rozmiar pliku w poddrzewie.\n9: Wyjdź z programu.\n")  # noqa E501
         match answear:
             case '1':
                 pass
