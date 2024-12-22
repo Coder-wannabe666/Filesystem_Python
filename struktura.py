@@ -222,6 +222,34 @@ class FileSystem():
             else:
                 print(f"Folder '{folder_name}' nie istnieje.")
 
+    def copy_file(self, new_file_name, original_file_name):
+        if self.current_folder.get_from_folder(original_file_name) is not None:
+            original_file = self.current_folder.get_from_folder(original_file_name)
+            if not isinstance(original_file, File):
+                raise FileNotFoundError(f"Plik '{original_file_name}' nie istnieje.")
+            new_file = File(name=new_file_name, type=original_file.type, size=original_file.size, parent=original_file.parent)
+            self.current_folder.add_to_folder(new_file)
+
+    def copy_folder(self, original_folder_name, new_folder_name):
+        original_folder = self.current_folder.get_from_folder(original_folder_name)
+        if not isinstance(original_folder, Folder):
+            raise FileNotFoundError(f"Folder '{original_folder_name}' nie istnieje.")
+
+        def clone_folder(folder, parent):
+            new_folder = Folder(name=folder.name, parent=parent)
+            for item in folder.list_of_files:
+                if isinstance(item, File):
+                    new_file = File(name=item.name, type=item.type, size=item.size, parent=new_folder)
+                    new_folder.add_to_folder(new_file)
+                elif isinstance(item, Folder):
+                    sub_folder = clone_folder(item, new_folder)
+                    new_folder.add_to_folder(sub_folder)
+            return new_folder
+
+        copied_folder = clone_folder(original_folder, self.current_folder)
+        copied_folder._name = new_folder_name
+        self.current_folder.add_to_folder(copied_folder)
+
 
 def main():
     _exit = True

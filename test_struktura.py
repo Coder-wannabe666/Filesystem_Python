@@ -177,3 +177,35 @@ def test_change_current_folder_up():
     assert file_system.current_folder == Folder("morze", parent=file_system.root)
     file_system.change_current_folder("..")
     assert file_system.current_folder == file_system.root
+
+
+def test_copy_file():
+    file_sytem = FileSystem()
+    file_sytem.create_file(name="albatros", type="py", size=60)
+    albatros = File(name="albatros", type="py", size=60, parent=file_sytem.root)
+    ziemniak = File(name="ziemniak", type="py", size=60, parent=file_sytem.root)
+    file_sytem.copy_file(new_file_name="ziemniak", original_file_name="albatros")
+    assert file_sytem.current_folder.list_of_files == [albatros, ziemniak]
+
+
+def test_copy_file_not_file():
+    file_sytem = FileSystem()
+    file_sytem.create_folder("albatros")
+    with pytest.raises(FileNotFoundError):
+        file_sytem.copy_file(new_file_name="kaczka", original_file_name="albatros")
+
+
+def test_copy_folder():
+    file_sytem = FileSystem()
+    file_sytem.create_folder("albatros")
+    file_sytem.copy_folder(original_folder_name="albatros", new_folder_name="kaczka")
+    albatros = Folder("albatros", parent=file_sytem.root)
+    kaczka = Folder(name="kaczka", parent=file_sytem.root)
+    assert file_sytem.current_folder.list_of_files == [albatros, kaczka]
+
+
+def test_copy_folder_not_folder():
+    file_sytem = FileSystem()
+    file_sytem.create_file(name="albatros", type="py", size=60)
+    with pytest.raises(FileNotFoundError):
+        file_sytem.copy_folder(original_folder_name="albatros", new_folder_name="kaczka")
