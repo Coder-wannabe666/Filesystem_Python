@@ -1,4 +1,6 @@
-from struktura import File, Folder, NoSizeError, NoTypeError, EmptyNameError, NegativeSizeError, NoFileError, FileSystem, ParentIsAFileError
+from struktura import File, Folder, NoFileError, FileSystem, ParentIsAFileError
+from struktura import NoSizeError, NoTypeError
+from struktura import EmptyNameError, NegativeSizeError
 import pytest
 
 
@@ -141,10 +143,24 @@ def test_create_File():
     assert file_sytem.current_folder.list_of_files == [File(name="albatros", type="py", size=60, parent=file_sytem.root)]
 
 
+def test_remove_File():
+    file_sytem = FileSystem()
+    file_sytem.create_file("albatros", "py", 60)
+    file_sytem.remove_file(name="albatros", type="py", size=60)
+    assert file_sytem.current_folder.list_of_files == []
+
+
 def test_create_Folder():
     file_sytem = FileSystem()
     file_sytem.create_folder("albatros")
     assert file_sytem.current_folder.list_of_files == [Folder("albatros", parent=file_sytem.root)]
+
+
+def test_remove_Folder():
+    file_sytem = FileSystem()
+    file_sytem.create_folder("albatros")
+    file_sytem.remove_folder("albatros")
+    assert file_sytem.current_folder.list_of_files == []
 
 
 def test_change_current_folder():

@@ -190,12 +190,26 @@ class FileSystem():
         except FileNotFoundError:
             self.current_folder.add_to_folder(Folder(name=name, parent=self.current_folder))
 
+    def remove_folder(self, name):
+        try:
+            if self.current_folder.get_from_folder(name) is not None:
+                self.current_folder.remove_from_folder(Folder(name=name, parent=self.current_folder))
+        except FileNotFoundError:
+            self.current_folder.remove_from_folder(Folder(name=name, parent=self.current_folder))
+
     def create_file(self, name, type, size):
         try:
             if self.current_folder.get_from_folder(name) is None:
                 self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
         except FileNotFoundError:
             self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+
+    def remove_file(self, name, type, size):
+        try:
+            if self.current_folder.get_from_folder(name) is not None:
+                self.current_folder.remove_from_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+        except FileNotFoundError:
+            self.current_folder.remove_from_folder(File(name=name, type=type, size=size, parent=self.current_folder))
 
     def change_current_folder(self, folder_name):
         if folder_name == "..":
