@@ -4,79 +4,79 @@ from struktura import EmptyNameError, NegativeSizeError
 import pytest
 
 
-def test_File_set_up():
+def test_file_set_up():
     folder = Folder(name="Główny")
-    albatros = File(type="py", size=60, name="albatros", parent=folder)
+    albatros = File("py", 60, "albatros", folder)
     assert albatros.name == "albatros"
     assert albatros.size == 60
-    assert albatros.type == "py"
+    assert albatros.file_type == "py"
     assert albatros.parent == folder
 
 
-def test_File_set_up_Empty_name():
+def test_file_set_up_empty_name():
     with pytest.raises(EmptyNameError):
-        File(type="py", size=60)
+        File(file_type="py", size=60)
 
 
-def test_File_set_up_Empty_size():
+def test_file_set_up_empty_size():
     with pytest.raises(NoSizeError):
-        File(type="py", name="albatros")
+        File(file_type="py", name="albatros")
 
 
-def test_File_set_up_Negative_size():
+def test_file_set_up_negative_size():
     with pytest.raises(NegativeSizeError):
-        File(type="py", name="albatros", size=-100)
+        File(file_type="py", name="albatros", size=-100)
 
 
-def test_File_set_up_No_Type():
+def test_file_set_up_no_type():
     with pytest.raises(NoTypeError):
-        File(name="albatros", size=100)
+        File(name="albatros", size=100, parent=None)
 
 
-def test_File_set_up_File_Parent():
-    file = File(type="py", size=60, name="bociek")
+def test_file_set_up_file_parent():
+    file = File(file_type="py", size=60, name="bociek")
     with pytest.raises(ParentIsAFileError):
-        File(type="py", size=60, name="albatros", parent=file)
+        File(file_type="py", size=60, name="albatros", parent=file)
 
 
-def test_File_str():
-    albatros = File(type="py", size=60, name="albatros")
+def test_file_str():
+    albatros = File(file_type="py", size=60, name="albatros")
     assert str(albatros) == "albatros.py (60B)"
 
 
-def test_File_eq():
-    albatros = File(type="py", size=60, name="albatros")
-    assert albatros == File(type="py", size=60, name="albatros")
+def test_file_eq():
+    albatros = File(file_type="py", size=60, name="albatros")
+    assert albatros == File(file_type="py", size=60, name="albatros")
 
 
-def test_Folder_set_up():
+def test_folder_set_up():
     folder = Folder(name="Główny")
     assert folder.list_of_files == []
     assert folder.name == 'Główny'
-    albatros = File(type="py", size=60, name="albatros")
-    koczkodan = File(type="py", size=50, name="koczkodan")
-    folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan], parent=folder)
+    albatros = File(file_type="py", size=60, name="albatros")
+    koczkodan = File(file_type="py", size=50, name="koczkodan")
+    folder2 = Folder("Poboczny", [albatros, koczkodan], parent=folder)
     assert folder2.list_of_files == [albatros, koczkodan]
     assert folder2.name == 'Poboczny'
     assert folder2.parent == folder
 
 
-def test_Folder_set_up_empty_name():
+def test_folder_set_up_empty_name():
     with pytest.raises(EmptyNameError):
         Folder()
 
 
-def test_Folder_str():
+def test_folder_str():
     folder = Folder(name="Główny")
     assert str(folder) == "Folder: Główny"
 
 
-def test_add_to_Folder():
+def test_add_to_folder():
     folder = Folder(name="Główny")
-    albatros = File(type="py", size=60, name="albatros")
+    albatros = File(file_type="py", size=60, name="albatros")
     folder.add_to_folder(albatros)
     assert folder.list_of_files == [albatros]
-    koczkodan = File(type="py", size=50, name="koczkodan")
+    koczkodan = File(file_type="py", size=50, name="koczkodan")
     folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
     folder.add_to_folder(folder2)
     assert folder.list_of_files == [albatros, folder2]
@@ -84,22 +84,22 @@ def test_add_to_Folder():
 
 def test_get_from_folder():
     folder = Folder(name="Główny")
-    albatros = File(type="py", size=60, name="albatros")
+    albatros = File(file_type="py", size=60, name="albatros")
     folder.add_to_folder(albatros)
     assert folder.get_from_folder("albatros") == albatros
 
 
-def test_add_to_Folder_No_File():
+def test_add_to_folder_no_file():
     folder = Folder(name="Główny")
     with pytest.raises(NoFileError):
         folder.add_to_folder()
 
 
-def test_remove_from_Folder():
+def test_remove_from_folder():
     folder = Folder(name="Główny")
-    albatros = File(type="py", size=60, name="albatros")
+    albatros = File(file_type="py", size=60, name="albatros")
     folder.add_to_folder(albatros)
-    koczkodan = File(type="py", size=50, name="koczkodan")
+    koczkodan = File(file_type="py", size=50, name="koczkodan")
     folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
     folder.add_to_folder(folder2)
     folder.remove_from_folder(albatros)
@@ -108,55 +108,57 @@ def test_remove_from_Folder():
     assert folder.list_of_files == []
 
 
-def test_remove_from_Folder_No_file_to_remove():
+def test_remove_from_folder_no_file_to_remove():
     folder = Folder(name="Główny")
     with pytest.raises(NoFileError):
         folder.remove_from_folder()
 
 
-def test_remove_from_Folder_No_such_file():
+def test_remove_from_folder_no_such_file():
     folder = Folder(name="Główny")
-    albatros = File(type="py", size=60, name="albatros")
+    albatros = File(file_type="py", size=60, name="albatros")
     folder.add_to_folder(albatros)
-    koczkodan = File(type="py", size=50, name="koczkodan")
+    koczkodan = File(file_type="py", size=50, name="koczkodan")
     folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
     folder.add_to_folder(folder2)
     with pytest.raises(FileNotFoundError):
         folder.remove_from_folder(koczkodan)
 
 
-def test_Folder_eq():
+def test_folder_eq():
     folder = Folder(name="Główny")
     assert folder == Folder(name="Główny")
 
 
-def test_File_System_set_up():
+def test_file_system_set_up():
     file_system = FileSystem()
     folder_root = Folder("root")
     assert file_system.root == folder_root
     assert file_system.current_folder == folder_root
 
 
-def test_create_File():
+def test_create_file():
     file_sytem = FileSystem()
     file_sytem.create_file("albatros", "py", 60)
-    assert file_sytem.current_folder.list_of_files == [File(name="albatros", type="py", size=60, parent=file_sytem.root)]
+    albatros = File(name="albatros", file_type="py", size=60, parent=file_sytem.root)
+    assert file_sytem.current_folder.list_of_files == [albatros]
 
 
-def test_remove_File():
+def test_remove_file():
     file_sytem = FileSystem()
     file_sytem.create_file("albatros", "py", 60)
-    file_sytem.remove_file(name="albatros", type="py", size=60)
+    file_sytem.remove_file(name="albatros", file_type="py", size=60)
     assert file_sytem.current_folder.list_of_files == []
 
 
-def test_create_Folder():
+def test_create_folder():
     file_sytem = FileSystem()
     file_sytem.create_folder("albatros")
-    assert file_sytem.current_folder.list_of_files == [Folder("albatros", parent=file_sytem.root)]
+    folder = Folder("albatros", parent=file_sytem.root)
+    assert file_sytem.current_folder.list_of_files == [folder]
 
 
-def test_remove_Folder():
+def test_remove_folder():
     file_sytem = FileSystem()
     file_sytem.create_folder("albatros")
     file_sytem.remove_folder("albatros")
@@ -181,9 +183,9 @@ def test_change_current_folder_up():
 
 def test_copy_file():
     file_sytem = FileSystem()
-    file_sytem.create_file(name="albatros", type="py", size=60)
-    albatros = File(name="albatros", type="py", size=60, parent=file_sytem.root)
-    ziemniak = File(name="ziemniak", type="py", size=60, parent=file_sytem.root)
+    file_sytem.create_file(name="albatros", file_type="py", size=60)
+    albatros = File(name="albatros", file_type="py", size=60, parent=file_sytem.root)
+    ziemniak = File(name="ziemniak", file_type="py", size=60, parent=file_sytem.root)
     file_sytem.copy_file(new_file_name="ziemniak", original_file_name="albatros")
     assert file_sytem.current_folder.list_of_files == [albatros, ziemniak]
 
@@ -206,6 +208,6 @@ def test_copy_folder():
 
 def test_copy_folder_not_folder():
     file_sytem = FileSystem()
-    file_sytem.create_file(name="albatros", type="py", size=60)
+    file_sytem.create_file(name="albatros", file_type="py", size=60)
     with pytest.raises(FileNotFoundError):
-        file_sytem.copy_folder(original_folder_name="albatros", new_folder_name="kaczka")
+        file_sytem.copy_folder("albatros", new_folder_name="kaczka")

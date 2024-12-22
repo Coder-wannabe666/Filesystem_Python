@@ -1,7 +1,7 @@
 class NoTypeError(Exception):
-    def __init__(self, type):
+    def __init__(self, file_type):
         super().__init__("Type Cannot be empty")
-        self.type = type
+        self.file_type = file_type
 
 
 class NoSizeError(Exception):
@@ -99,7 +99,10 @@ class Folder():
 
     def __eq__(self, other):
         if isinstance(other, Folder):
-            return self.name == other.name and self.list_of_files == other.list_of_files and self.parent == other.parent
+            equal_name = self.name == other.name
+            equal_list_of_files = self.list_of_files == other.list_of_files
+            equal_parent = self.parent == other.parent
+            return equal_name and equal_list_of_files and equal_parent
         return False
 
 
@@ -110,16 +113,16 @@ class File():
     :type name: str
     :param size: size of file, default is None
     :type size: int
-    :param type: file's type, default is None
-    :type type: str
+    :param file_type: file's type, default is None
+    :type file_type: str
     :param parent: folder's parent, default is None
     :type parent: class Folder
     """
-    def __init__(self, type=None, size=None, name=None, parent=None):
-        if not type:
-            raise NoTypeError(type)
+    def __init__(self, file_type=None, size=None, name=None, parent=None):
+        if not file_type:
+            raise NoTypeError(file_type)
         else:
-            self._type = type
+            self._file_type = file_type
         if not size:
             raise NoSizeError(size)
         elif size < 0:
@@ -135,8 +138,8 @@ class File():
         self._parent = parent
 
     @property
-    def type(self):
-        return self._type
+    def file_type(self):
+        return self._file_type
 
     @property
     def size(self):
@@ -151,11 +154,15 @@ class File():
         return self._parent
 
     def __str__(self):
-        return f"{self.name}.{self.type} ({self.size}B)"
+        return f"{self.name}.{self.file_type} ({self.size}B)"
 
     def __eq__(self, other):
         if isinstance(other, File):
-            return self.name == other.name and self.size == other.size and self.type == other.type and other.parent == self.parent
+            equal_name = self.name == other.name
+            equal_size = self.size == other.size
+            equal_type = self.file_type == other.file_type
+            equal_parent = other.parent == self.parent
+            return equal_name and equal_size and equal_type and equal_parent
         return False
 
 
@@ -186,30 +193,38 @@ class FileSystem():
     def create_folder(self, name):
         try:
             if self.current_folder.get_from_folder(name) is None:
-                self.current_folder.add_to_folder(Folder(name=name, parent=self.current_folder))
+                folder = Folder(name=name, parent=self.current_folder)
+                self.current_folder.add_to_folder(folder)
         except FileNotFoundError:
-            self.current_folder.add_to_folder(Folder(name=name, parent=self.current_folder))
+            folder = Folder(name=name, parent=self.current_folder)
+            self.current_folder.add_to_folder(folder)
 
     def remove_folder(self, name):
         try:
             if self.current_folder.get_from_folder(name) is not None:
-                self.current_folder.remove_from_folder(Folder(name=name, parent=self.current_folder))
+                folder = Folder(name=name, parent=self.current_folder)
+                self.current_folder.remove_from_folder(folder)
         except FileNotFoundError:
-            self.current_folder.remove_from_folder(Folder(name=name, parent=self.current_folder))
+            folder = Folder(name=name, parent=self.current_folder)
+            self.current_folder.remove_from_folder(folder)
 
-    def create_file(self, name, type, size):
+    def create_file(self, name, file_type, size):
         try:
             if self.current_folder.get_from_folder(name) is None:
-                self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+                file = File(file_type, size, name, self.current_folder)
+                self.current_folder.add_to_folder(file)
         except FileNotFoundError:
-            self.current_folder.add_to_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+            file = File(file_type, size, name, parent=self.current_folder)
+            self.current_folder.add_to_folder(file)
 
-    def remove_file(self, name, type, size):
+    def remove_file(self, name, file_type, size):
         try:
             if self.current_folder.get_from_folder(name) is not None:
-                self.current_folder.remove_from_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+                file = File(file_type, size, name, self.current_folder)
+                self.current_folder.remove_from_folder(file)
         except FileNotFoundError:
-            self.current_folder.remove_from_folder(File(name=name, type=type, size=size, parent=self.current_folder))
+            file = File(file_type, size, name, self.current_folder)
+            self.current_folder.remove_from_folder(file)
 
     def change_current_folder(self, folder_name):
         if folder_name == "..":
@@ -227,7 +242,10 @@ class FileSystem():
             original_file = self.current_folder.get_from_folder(original_file_name)
             if not isinstance(original_file, File):
                 raise FileNotFoundError(f"Plik '{original_file_name}' nie istnieje.")
-            new_file = File(name=new_file_name, type=original_file.type, size=original_file.size, parent=original_file.parent)
+            new_type = original_file.file_type
+            new_size = original_file.size
+            new_parent = original_file.parent
+            new_file = File(new_type, new_size, new_file_name, new_parent)
             self.current_folder.add_to_folder(new_file)
 
     def copy_folder(self, original_folder_name, new_folder_name):
@@ -239,7 +257,7 @@ class FileSystem():
             new_folder = Folder(name=folder.name, parent=parent)
             for item in folder.list_of_files:
                 if isinstance(item, File):
-                    new_file = File(name=item.name, type=item.type, size=item.size, parent=new_folder)
+                    new_file = File(item.file_type, item.size, item.name, new_folder)
                     new_folder.add_to_folder(new_file)
                 elif isinstance(item, Folder):
                     sub_folder = clone_folder(item, new_folder)
