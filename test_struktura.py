@@ -234,3 +234,21 @@ def test_count_files_and_folders():
     file_sytem.change_current_folder("..")
     odp = "Ilość folderów w poddrzewie wynosi 2 a plików 2"
     assert file_sytem.count_files_and_folders() == odp
+
+
+def test_count_size():
+    file_sytem = FileSystem()
+    file_sytem.create_file(name="albatros", file_type="py", size=60)
+    odp = "Wielkość plików w poddrzewie wynosi łącznie 60B"
+    assert file_sytem.count_size() == odp
+    file_sytem.create_file(name="kaszalot", file_type='txt', size=1500)
+    odp = "Wielkość plików w poddrzewie wynosi łącznie 1560B"
+    assert file_sytem.count_size() == odp
+    file_sytem.create_folder("banan")
+    file_sytem.change_current_folder("banan")
+    file_sytem.create_file(name="ziomek", file_type="py", size=100)
+    odp = "Wielkość plików w poddrzewie wynosi łącznie 100B"
+    assert file_sytem.count_size() == odp
+    file_sytem.change_current_folder("..")
+    odp = "Wielkość plików w poddrzewie wynosi łącznie 1660B"
+    assert file_sytem.count_size() == odp

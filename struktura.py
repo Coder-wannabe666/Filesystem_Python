@@ -288,6 +288,19 @@ class FileSystem():
         b = files_count
         return f"Ilość folderów w poddrzewie wynosi {a} a plików {b}"
 
+    def count_size(self):
+        def count_all_files_and_folders_recursive(folder):
+            total_size = 0
+            for item in folder.list_of_files:
+                if isinstance(item, File):
+                    total_size += item.size
+                elif isinstance(item, Folder):
+                    sub_size = count_all_files_and_folders_recursive(item)
+                    total_size += sub_size
+            return total_size
+        total_size = count_all_files_and_folders_recursive(self.current_folder)
+        return f"Wielkość plików w poddrzewie wynosi łącznie {total_size}B"
+
 
 def main():
     _exit = True
