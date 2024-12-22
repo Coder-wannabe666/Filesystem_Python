@@ -93,9 +93,8 @@ class Folder():
         for file in self.list_of_files:
             if file.name == name:
                 return file
-            else:
-                return None
-                # raise FileNotFoundError("File not found in a list")
+        else:
+            return None
 
     def __eq__(self, other):
         if isinstance(other, Folder):
@@ -267,6 +266,27 @@ class FileSystem():
         copied_folder = clone_folder(original_folder, self.current_folder)
         copied_folder._name = new_folder_name
         self.current_folder.add_to_folder(copied_folder)
+
+    def count_files_and_folders(self):
+        def count_all_files_and_folders_recursive(folder):
+            files_count = 0
+            folders_count = 0
+            for item in folder.list_of_files:
+                if isinstance(item, File):
+                    files_count += 1
+                elif isinstance(item, Folder):
+                    folders_count += 1
+                    sub_files, sub_folders = count_all_files_and_folders_recursive(item)
+                    files_count += sub_files
+                    folders_count += sub_folders
+            return files_count, folders_count
+        counter = count_all_files_and_folders_recursive(self.current_folder)
+        counter = list(counter)
+        files_count = counter[0]
+        folders_count = counter[1]
+        a = folders_count
+        b = files_count
+        return f"Ilość folderów w poddrzewie wynosi {a} a plików {b}"
 
 
 def main():

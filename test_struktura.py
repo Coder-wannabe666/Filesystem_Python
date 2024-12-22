@@ -211,3 +211,26 @@ def test_copy_folder_not_folder():
     file_sytem.create_file(name="albatros", file_type="py", size=60)
     with pytest.raises(FileNotFoundError):
         file_sytem.copy_folder("albatros", new_folder_name="kaczka")
+
+
+def test_count_files_and_folders():
+    file_sytem = FileSystem()
+    file_sytem.create_file(name="albatros", file_type="py", size=60)
+    odp = "Ilość folderów w poddrzewie wynosi 0 a plików 1"
+    assert file_sytem.count_files_and_folders() == odp
+    file_sytem.create_folder(name="kasztan")
+    odp = "Ilość folderów w poddrzewie wynosi 1 a plików 1"
+    assert file_sytem.count_files_and_folders() == odp
+    file_sytem.change_current_folder("kasztan")
+    odp = "Ilość folderów w poddrzewie wynosi 0 a plików 0"
+    assert file_sytem.current_folder.list_of_files == []
+    assert file_sytem.count_files_and_folders() == odp
+    file_sytem.create_folder("niespodzianka")
+    file_sytem.change_current_folder("..")
+    odp = "Ilość folderów w poddrzewie wynosi 2 a plików 1"
+    assert file_sytem.count_files_and_folders() == odp
+    file_sytem.change_current_folder("kasztan")
+    file_sytem.create_file(name="albatross", file_type="py", size=60)
+    file_sytem.change_current_folder("..")
+    odp = "Ilość folderów w poddrzewie wynosi 2 a plików 2"
+    assert file_sytem.count_files_and_folders() == odp
