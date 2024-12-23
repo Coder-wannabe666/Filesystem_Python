@@ -234,7 +234,7 @@ class FileSystem():
             if isinstance(folder, Folder):
                 self.current_folder = folder
             else:
-                print(f"Folder '{folder_name}' nie istnieje.")
+                print(f"Folder '{folder_name}' nie istnieje.\n")
 
     def copy_file(self, new_file_name, original_file_name):
         if self.current_folder.get_from_folder(original_file_name) is not None:
@@ -303,16 +303,77 @@ class FileSystem():
 
 
 def main():
+    file_system = FileSystem()
     _exit = True
     while _exit:
-        answear = input("1: Idź w góre po strukturze.\n2: Idź w dół po strukturze.\n3: Zajmij się folderem.\n4: Zajmij się plikiem.\n5: Wyświetl strukturę.\n6: Zlicz całkowitą liczbę plików.\n7: Zlicz całkowitą liczbę folderów.\n8: Zlicz całkowity rozmiar pliku w poddrzewie.\n9: Wyjdź z programu.\n")  # noqa E501
+        print("Co chcesz zrobić?\n")
+        ans1 = "1: Idź w góre po strukturze.\n"
+        ans2 = "2: Idź w dół po strukturze.\n"
+        ans3 = "3: Zajmij się folderem.\n"
+        ans4 = "4: Zajmij się plikiem.\n"
+        ans5 = "5: Wyświetl strukturę.\n"
+        ans6 = "6: Zlicz całkowitą liczbę plików i folderów w poddrzewie.\n"
+        ans7 = "7: Zlicz całkowity rozmiar pliku w poddrzewie.\n"
+        ans8 = "8: Wyjdź z programu.\n"
+        answear = input(f"{ans1}{ans2}{ans3}{ans4}{ans5}{ans6}{ans7}{ans8}")
         match answear:
             case '1':
-                pass
+                file_system.change_current_folder("..")
             case '2':
-                pass
+                more_than_0_folders = False
+                for item in file_system.current_folder.list_of_files:
+                    if isinstance(item, Folder):
+                        print(item)
+                        more_than_0_folders = True
+                if not more_than_0_folders:
+                    print("\nNie ma folderu po którym można pójść w dół\n")
+                else:
+                    ask = "\npo którym folderze chcesz pójść w dół struktury?\n"
+                    folder = input(ask)
+                    file_system.change_current_folder(folder)
             case '3':
-                pass
+                print("Co chcesz zrobić?\n")
+                ans1 = "1: Dodaj folder\n"
+                ans2 = "2: Usuń folder\n"
+                ans3 = "3: Kopiuj folder\n"
+                answear = input(f"{ans1}{ans2}{ans3}")
+                print("\nObecne foldery:")
+                more_than_0_folders = False
+                for item in file_system.current_folder.list_of_files:
+                    if isinstance(item, Folder):
+                        print(item)
+                        more_than_0_folders = True
+                match answear:
+                    case '1':
+                        folder_name = input("\nJak chcesz nazwać folder?: ")
+                        while file_system.current_folder.get_from_folder(folder_name) is not None:
+                            print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
+                            folder_name = input("\nPodaj nową nazwę: ")
+                        file_system.create_folder(folder_name)
+                    case '2':
+                        if not more_than_0_folders:
+                            print("\nNie ma folderu który by można było usunąć\n")
+                        else:
+                            folder = input("\nJaki folder chcesz usunąć?: ")
+                            if folder not in file_system.current_folder.list_of_files:
+                                print("\nNie ma takiego folderu")
+                            else:
+                                file_system.remove_folder(str(folder))
+                    case '3':
+                        if not more_than_0_folders:
+                            print("\nNie ma folderu który by można było skopiować\n")
+                        else:
+                            folder = input("\nJaki folder chcesz skopiować?: ")
+                            if file_system.current_folder.get_from_folder(folder) is None:
+                                print("\nNie ma takiego folderu")
+                            else:
+                                folder_name = input("\nPod jaką nazwą go zapiszesz?: ")
+                                while file_system.current_folder.get_from_folder(folder_name) is not None:
+                                    print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
+                                    folder_name = input("\nPodaj nową nazwę: ")
+                                file_system.copy_folder(folder, folder_name)
+                    case _:
+                        print("\nNie istnieje taka możliwość\n")
             case '4':
                 pass
             case '5':
@@ -322,11 +383,9 @@ def main():
             case '7':
                 pass
             case '8':
-                pass
-            case '9':
                 _exit = False
             case _:
-                print("Nie istnieje taka możliwość")
+                print("\nNie istnieje taka możliwość\n")
 
 
 if __name__ == "__main__":
