@@ -424,9 +424,9 @@ def main():
             case '5':
                 pass
             case '6':
-                pass
+                print(file_system.count_files_and_folders())
             case '7':
-                pass
+                print(file_system.count_size())
             case '8':
                 _exit = False
             case _:
