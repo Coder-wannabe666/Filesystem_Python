@@ -355,7 +355,7 @@ def main():
                             print("\nNie ma folderu który by można było usunąć\n")
                         else:
                             folder = input("\nJaki folder chcesz usunąć?: ")
-                            if folder not in file_system.current_folder.list_of_files:
+                            if file_system.current_folder.get_from_folder(folder) is None:
                                 print("\nNie ma takiego folderu")
                             else:
                                 file_system.remove_folder(str(folder))
@@ -375,7 +375,52 @@ def main():
                     case _:
                         print("\nNie istnieje taka możliwość\n")
             case '4':
-                pass
+                print("Co chcesz zrobić?\n")
+                ans1 = "1: Dodaj plik\n"
+                ans2 = "2: Usuń plik\n"
+                ans3 = "3: Kopiuj plik\n"
+                answear = input(f"{ans1}{ans2}{ans3}")
+                print("\nObecne pliki:")
+                more_than_0_files = False
+                for item in file_system.current_folder.list_of_files:
+                    if isinstance(item, File):
+                        print(item)
+                        more_than_0_files = True
+                match answear:
+                    case '1':
+                        file_name = input("\nJak chcesz nazwać plik?: ")
+                        while file_system.current_folder.get_from_folder(file_name) is not None:
+                            print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
+                            file_name = input("\nPodaj nową nazwę: ")
+                        file_size = input("\nPodaj wielkość pliku w B: ")
+                        file_type = input("\nPodaj typ pliku: ")
+                        file_system.create_file(file_name, file_type, int(file_size))
+                    case '2':
+                        if not more_than_0_files:
+                            print("\nNie ma pliku który by można było usunąć\n")
+                        else:
+                            file = input("\nO jakiej nazwie plik chcesz usunąć?: ")
+                            if file_system.current_folder.get_from_folder(file) is None:
+                                print("\nNie ma takiego pliku")
+                            else:
+                                file_type = input("\nJakiego typu plik chcesz usunąć?: ")
+                                file_size = input("\nJakiej wiekości plik chcesz usunąć?: ")
+                                file_system.remove_file(file, file_type, int(file_size))
+                    case '3':
+                        if not more_than_0_files:
+                            print("\nNie ma pliku który by można było skopiować\n")
+                        else:
+                            file = input("\nJaki plik chcesz skopiować?: ")
+                            if file_system.current_folder.get_from_folder(file) is None:
+                                print("\nNie ma takiego pliku")
+                            else:
+                                file_name = input("\nPod jaką nazwą go zapiszesz?: ")
+                                while file_system.current_folder.get_from_folder(file_name) is not None:
+                                    print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
+                                    file_name = input("\nPodaj nową nazwę: ")
+                                file_system.copy_file(file_name, file)
+                    case _:
+                        print("\nNie istnieje taka możliwość\n")
             case '5':
                 pass
             case '6':
