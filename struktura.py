@@ -301,6 +301,21 @@ class FileSystem():
         total_size = count_all_files_and_folders_recursive(self.current_folder)
         return f"Wielkość plików w poddrzewie wynosi łącznie {total_size}B"
 
+    def tree(self):
+        print(self.current_folder.name)
+
+        def print_tree(folder, indent=4, prefix=""):
+            for index, item in enumerate(folder.list_of_files):
+                connector = "├── " if index < (len(folder.list_of_files) - 1) else "└── "
+                line = f"{prefix}{connector}{item}"
+                print(line)
+                if isinstance(item, Folder):
+                    new_prefix = prefix + ("│   " if index < (len(folder.list_of_files) - 1) else "    ")
+                    print_tree(item, indent + 4, new_prefix)
+
+        print_tree(self.current_folder)
+        return ""
+
 
 def main():
     file_system = FileSystem()
@@ -422,7 +437,7 @@ def main():
                     case _:
                         print("\nNie istnieje taka możliwość\n")
             case '5':
-                pass
+                print(file_system.tree())
             case '6':
                 print(file_system.count_files_and_folders())
             case '7':
