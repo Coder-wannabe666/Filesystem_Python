@@ -75,8 +75,20 @@ class Folder():
     def add_to_folder(self, file=None):
         if not file:
             raise NoFileError(file)
+        elif isinstance(file, Folder) and file is self:
+            raise ValueError("Cannot add a folder to itself.")
+        elif isinstance(file, Folder) and file in self.ancestor_chain():
+            raise ValueError("Cannot create a circular reference.")
         else:
             self.list_of_files.append(file)
+
+    def ancestor_chain(self):
+        chain = []
+        parent = self.parent
+        while parent:
+            chain.append(parent)
+            parent = parent.parent
+        return chain
 
     def remove_from_folder(self, file=None):
         if not file:
@@ -98,11 +110,29 @@ class Folder():
 
     def __eq__(self, other):
         if isinstance(other, Folder):
-            equal_name = self.name == other.name
-            equal_list_of_files = self.list_of_files == other.list_of_files
-            equal_parent = self.parent == other.parent
-            return equal_name and equal_list_of_files and equal_parent
+            visited = set()
+            return self._compare_folders(self, other, visited)
         return False
+
+    def _compare_folders(self, folder1, folder2, visited):
+        if (id(folder1), id(folder2)) in visited:
+            return True
+
+        visited.add((id(folder1), id(folder2)))
+
+        if folder1.name != folder2.name or len(folder1.list_of_files) != len(folder2.list_of_files):
+            return False
+
+        for item1, item2 in zip(folder1.list_of_files, folder2.list_of_files):
+            if isinstance(item1, Folder) and isinstance(item2, Folder):
+                if not self._compare_folders(item1, item2, visited):
+                    return False
+            elif item1 != item2:
+                return False
+
+        return (folder1.parent is folder2.parent or
+                (folder1.parent and folder2.parent
+                and folder1.parent.name == folder2.parent.name))
 
 
 class File():
@@ -160,7 +190,9 @@ class File():
             equal_name = self.name == other.name
             equal_size = self.size == other.size
             equal_type = self.file_type == other.file_type
-            equal_parent = other.parent == self.parent
+            equal_parent = (self.parent == other.parent or
+                        (self.parent and other.parent and
+                        self.parent.name == other.parent.name))
             return equal_name and equal_size and equal_type and equal_parent
         return False
 
@@ -227,8 +259,10 @@ class FileSystem():
 
     def change_current_folder(self, folder_name):
         if folder_name == "..":
-            if self.current_folder != self.root:
+            if self.current_folder.parent is not None:
                 self.current_folder = self.current_folder.parent
+            else:
+                self.current_folder = self.root
         else:
             folder = self.current_folder.get_from_folder(folder_name)
             if isinstance(folder, Folder):
@@ -252,14 +286,19 @@ class FileSystem():
         if not isinstance(original_folder, Folder):
             raise FileNotFoundError(f"Folder '{original_folder_name}' nie istnieje.")
 
-        def clone_folder(folder, parent):
+        def clone_folder(folder, parent, visited=None):
+            if visited is None:
+                visited = set()
+            if id(folder) in visited:
+                return None
+            visited.add(id(folder))
             new_folder = Folder(name=folder.name, parent=parent)
             for item in folder.list_of_files:
                 if isinstance(item, File):
                     new_file = File(item.file_type, item.size, item.name, new_folder)
                     new_folder.add_to_folder(new_file)
                 elif isinstance(item, Folder):
-                    sub_folder = clone_folder(item, new_folder)
+                    sub_folder = clone_folder(item, new_folder, visited)
                     new_folder.add_to_folder(sub_folder)
             return new_folder
 
@@ -268,7 +307,12 @@ class FileSystem():
         self.current_folder.add_to_folder(copied_folder)
 
     def count_files_and_folders(self):
-        def count_all_files_and_folders_recursive(folder):
+        def count_all_files_and_folders_recursive(folder, visited=None):
+            if visited is None:
+                visited = set()
+            if id(folder) in visited:
+                return 0, 0
+            visited.add(id(folder))
             files_count = 0
             folders_count = 0
             for item in folder.list_of_files:
@@ -276,7 +320,7 @@ class FileSystem():
                     files_count += 1
                 elif isinstance(item, Folder):
                     folders_count += 1
-                    sub_files, sub_folders = count_all_files_and_folders_recursive(item)
+                    sub_files, sub_folders = count_all_files_and_folders_recursive(item, visited)
                     files_count += sub_files
                     folders_count += sub_folders
             return files_count, folders_count
@@ -289,13 +333,17 @@ class FileSystem():
         return f"Ilość folderów w poddrzewie wynosi {a} a plików {b}"
 
     def count_size(self):
-        def count_all_files_and_folders_recursive(folder):
+        def count_all_files_and_folders_recursive(folder, visited=None):
+            if visited is None:
+                visited = set()
+            if id(folder) in visited:
+                return 0
             total_size = 0
             for item in folder.list_of_files:
                 if isinstance(item, File):
                     total_size += item.size
                 elif isinstance(item, Folder):
-                    sub_size = count_all_files_and_folders_recursive(item)
+                    sub_size = count_all_files_and_folders_recursive(item, visited)
                     total_size += sub_size
             return total_size
         total_size = count_all_files_and_folders_recursive(self.current_folder)
@@ -304,14 +352,20 @@ class FileSystem():
     def tree(self):
         print(self.current_folder.name)
 
-        def print_tree(folder, indent=4, prefix=""):
+        def print_tree(folder, indent=4, prefix="", visited=None):
+            if visited is None:
+                visited = set()
+            if id(folder) in visited:
+                print(f"{prefix}└── [Circular reference detected]")
+                return
+            visited.add(id(folder))
             for index, item in enumerate(folder.list_of_files):
                 connector = "├── " if index < (len(folder.list_of_files) - 1) else "└── "
                 line = f"{prefix}{connector}{item}"
                 print(line)
                 if isinstance(item, Folder):
                     new_prefix = prefix + ("│   " if index < (len(folder.list_of_files) - 1) else "    ")
-                    print_tree(item, indent + 4, new_prefix)
+                    print_tree(item, indent + 4, new_prefix, visited)
 
         print_tree(self.current_folder)
         return ""
@@ -319,6 +373,21 @@ class FileSystem():
 
 def main():
     file_system = FileSystem()
+    file_system.create_file(name="kaczka", file_type="py", size=60)
+    file_system.create_folder("Rzym")
+    file_system.create_folder(name="Bazyl")
+    file_system.change_current_folder("Bazyl")
+    file_system.create_file("ziuta", "py", 90)
+    file_system.create_file("komiks", "py", 50)
+    file_system.create_folder("mapa")
+    file_system.change_current_folder("mapa")
+    file_system.create_folder("manga")
+    file_system.create_folder("taczka")
+    file_system.change_current_folder("taczka")
+    file_system.change_current_folder("..")
+    file_system.change_current_folder("..")
+    file_system.change_current_folder("..")
+    file_system.tree()
     _exit = True
     while _exit:
         print("Co chcesz zrobić?\n")
