@@ -1,46 +1,94 @@
 class NoTypeError(Exception):
+    """
+    Exception raised when the file type is not defined.
+
+    Attributes:
+        file_type (any): The value that was supposed to be the file type (usually None).
+    """
     def __init__(self, file_type):
         super().__init__("Type Cannot be empty")
         self.file_type = file_type
 
 
 class NoSizeError(Exception):
+    """
+    Exception raised when the file size is not defined.
+
+    Attributes:
+        size (any): The value that was supposed to be the file size (usually None).
+    """
     def __init__(self, size):
         super().__init__("Size Cannot be empty")
         self.size = size
 
 
 class NegativeSizeError(Exception):
+    """
+    Exception raised when the file size is negative.
+
+    Attributes:
+        size (int): The negative size value.
+    """
     def __init__(self, size):
         super().__init__("Size Cannot be negative")
         self.size = size
 
 
 class EmptyNameError(Exception):
+    """
+    Exception raised when the file or folder name is empty.
+
+    Attributes:
+        name (str): The empty name.
+    """
     def __init__(self, name):
         super().__init__("Name cannot be empty")
         self.name = name
 
 
 class NoFileError(Exception):
+    """
+    Exception raised when an operation requires a file but none is provided.
+
+    Attributes:
+        file (any): The value that was supposed to be a file (usually None).
+    """
     def __init__(self, file):
         super().__init__("File cannot be empty")
         self.file = file
 
 
 class ParentIsAFileError(Exception):
+    """
+    Exception raised when attempting to set a file as the parent of a folder.
+
+    Attributes:
+        parent (File): The file object that was given as a parent.
+    """
     def __init__(self, parent):
         super().__init__("parent canoot be a file")
         self.parent = parent
 
 
 class NotAFileError(Exception):
+    """
+    Exception raised when a file was expected, but a folder was provided.
+
+    Attributes:
+        file (any): The object that is not a file.
+    """
     def __init__(self, file):
         super().__init__("This is not a File")
         self.file = file
 
 
 class NotAFolderError(Exception):
+    """
+    Exception raised when a folder was expected, but a file was provided.
+
+    Attributes:
+        folder (any): The object that is not a folder.
+    """
     def __init__(self, folder):
         super().__init__("This is not a Folder")
         self.folder = folder
@@ -48,13 +96,20 @@ class NotAFolderError(Exception):
 
 class Folder():
     """
-    Class Folder contains attributes:
-    :param name: folder's name, default is None
-    :type name: str
-    :param list_of_files: list of files under folder, default is None
-    :type list_of_files: list
-    :param parent: folder's parent, default is None
-    :type parent: class Folder
+    Class representing a folder in the file system.
+
+    Attributes:
+        _name (str): The name of the folder.
+        _list_of_files (list): A list of files and folders contained within this folder.
+        _parent (Folder): The parent folder.
+
+    Methods:
+        add_to_folder(file): Adds a file or folder to this folder.
+        ancestor_chain(): Returns a list of parent folders.
+        remove_from_folder(file_name): Removes a file or folder from this folder.
+        get_from_folder(name): Retrieves a file or folder by name.
+        __eq__(other): Compares two folders for content and structure equality.
+        __str__(): Returns a string representation of the folder.
     """
     def __init__(self, name=None, list_of_files=None, parent=None):
         if not list_of_files:
@@ -71,20 +126,35 @@ class Folder():
 
     @property
     def list_of_files(self):
+        """Returns the list of files and folders in this folder."""
         return self._list_of_files
 
     @property
     def name(self):
+        """Returns the name of the folder."""
         return self._name
 
     @property
     def parent(self):
+        """Returns the parent folder."""
         return self._parent
 
     def __str__(self):
+        """Returns a string representation of the folder."""
         return f"Folder: {self.name}"
 
     def add_to_folder(self, file=None):
+        """
+        Adds a file or folder to the current folder.
+
+        Args:
+            file (File or Folder): The file or folder object to add.
+
+        Raises:
+            NoFileError: If the `file` argument is None.
+            ValueError: If attempting to add a folder
+            to itself or create a circular reference.
+        """
         if not file:
             raise NoFileError(file)
         elif isinstance(file, Folder) and file is self:
@@ -95,6 +165,7 @@ class Folder():
             self.list_of_files.append(file)
 
     def ancestor_chain(self):
+        """Returns a list of all ancestor folders."""
         chain = []
         parent = self.parent
         while parent:
@@ -103,6 +174,16 @@ class Folder():
         return chain
 
     def remove_from_folder(self, file_name=None):
+        """
+        Removes a file or folder from this folder by name.
+
+        Args:
+            file_name (str): The name of the file or folder to remove.
+
+        Raises:
+            NoFileError: If the `file_name` argument is None.
+            FileNotFoundError: If the file or folder is not found.
+        """
         if not file_name:
             raise NoFileError(file_name)
         else:
@@ -112,6 +193,18 @@ class Folder():
                 raise FileNotFoundError("File not found in a list")
 
     def get_from_folder(self, name):
+        """
+        Retrieves a file or folder by name.
+
+        Args:
+            name (str): The name of the file or folder to retrieve.
+
+        Raises:
+            NoFileError: If the `name` argument is None.
+
+        Returns:
+            File or Folder or None: The file or folder object, or None if not found.
+        """
         if not name:
             raise NoFileError(name)
         for file in self.list_of_files:
@@ -121,12 +214,38 @@ class Folder():
             return None
 
     def __eq__(self, other):
+        """Compares two folders for content and structure equality.
+
+        This method checks if two folders have the same name,
+        contain the same files and folders (recursively), and have the same parent.
+        It handles circular references to prevent infinite recursion.
+
+        Args:
+            other (Folder): The folder to compare with.
+
+        Returns:
+            bool: True if the folders are equal, False otherwise.
+        """
         if isinstance(other, Folder):
             visited = set()
             return self._compare_folders(self, other, visited)
         return False
 
     def _compare_folders(self, folder1, folder2, visited):
+        """Helper function for folder comparison to handle circular references.
+
+        This recursive function compares two folders and their contents. It uses a set
+        to keep track of visited folder pairs to prevent infinite recursion in case of
+        circular references.
+
+        Args:
+            folder1 (Folder): The first folder to compare.
+            folder2 (Folder): The second folder to compare.
+            visited (set): A set of visited folder pairs (tuples of folder IDs).
+
+        Returns:
+            bool: True if the folders are equal, False otherwise.
+        """
         if (id(folder1), id(folder2)) in visited:
             return True
 
@@ -151,15 +270,17 @@ class Folder():
 
 class File():
     """
-    Class File contains attributes:
-    :param name: file's name, default is None
-    :type name: str
-    :param size: size of file, default is None
-    :type size: int
-    :param file_type: file's type, default is None
-    :type file_type: str
-    :param parent: folder's parent, default is None
-    :type parent: class Folder
+    Class representing a file in the file system.
+
+    Attributes:
+        _file_type (str): The file type (e.g., "txt", "pdf", "py").
+        _size (int): The file size in bytes.
+        _name (str): The file name.
+        _parent (Folder): The parent folder.
+
+        Methods:
+        __str__(): Returns a string representation of the file.
+        __eq__(other): Compares two files for equality.
     """
     def __init__(self, file_type=None, size=None, name=None, parent=None):
         if not file_type:
@@ -182,24 +303,40 @@ class File():
 
     @property
     def file_type(self):
+        """Returns the file type."""
         return self._file_type
 
     @property
     def size(self):
+        """Returns the file size."""
         return self._size
 
     @property
     def name(self):
+        """Returns the file name."""
         return self._name
 
     @property
     def parent(self):
+        """Returns the file parent."""
         return self._parent
 
     def __str__(self):
+        """Returns a string representation of the file."""
         return f"{self.name}.{self.file_type} ({self.size}B)"
 
     def __eq__(self, other):
+        """
+        Compares two files for equality.
+
+        This method checks if two files have the same name, size, type, and parent.
+
+        Args:
+            other (File): The file to compare with.
+
+        Returns:
+            bool: True if the files are equal, False otherwise.
+        """
         if isinstance(other, File):
             return (self.name == other.name and
                     self.size == other.size and
@@ -212,11 +349,23 @@ class File():
 
 class FileSystem():
     """
-    Class FileSystem contains attributes:
-    :param root: File system root
-    :type root: class Folder
-    :param current_folder: current folder the system is in, default is None
-    :type current_folder: class Folder
+    Class managing the file system structure.
+
+    Attributes:
+        _root (Folder): The root folder of the file system.
+        _current_folder (Folder): The currently selected folder.
+
+    Methods:
+        create_folder(name): Creates a new folder.
+        remove_folder(name): Removes a folder.
+        create_file(name, file_type, size): Creates a new file.
+        remove_file(name): Removes a file.
+        change_current_folder(folder_name): Changes the current folder.
+        copy_file(new_file_name, original_file_name): Copies a file.
+        copy_folder(original_folder_name, new_folder_name): Copies a folder.
+        count_files_and_folders(): Counts files and folders in a subtree.
+        count_size(): Counts the total size of files in a subtree.
+        tree(): Prints the file system tree structure.
     """
     def __init__(self):
         self._root = Folder("root")
@@ -224,17 +373,26 @@ class FileSystem():
 
     @property
     def root(self):
+        """Returns the root folder."""
         return self._root
 
     @property
     def current_folder(self):
+        """Returns the current folder."""
         return self._current_folder
 
     @current_folder.setter
     def current_folder(self, folder):
+        """Sets the current folder."""
         self._current_folder = folder
 
     def create_folder(self, name):
+        """
+        Creates a new folder in the current folder.
+
+        Args:
+            name (str): The name of the new folder.
+        """
         try:
             if self.current_folder.get_from_folder(name) is None:
                 folder = Folder(name=name, parent=self.current_folder)
@@ -243,6 +401,15 @@ class FileSystem():
             print(e)
 
     def remove_folder(self, name):
+        """
+        Removes a folder from the current folder.
+
+        Args:
+            name (str): The name of the folder to remove.
+
+        Raises:
+            NotAFolderError: If the item to remove is not a folder.
+        """
         try:
             if self.current_folder.get_from_folder(name) is not None:
                 if isinstance(self.current_folder.get_from_folder(name), Folder):
@@ -253,6 +420,14 @@ class FileSystem():
             print(e)
 
     def create_file(self, name, file_type, size):
+        """
+        Creates a new file in the current folder.
+
+        Args:
+            name (str): The name of the new file.
+            file_type (str): The type of the new file.
+            size (int): The size of the new file in bytes.
+        """
         try:
             if self.current_folder.get_from_folder(name) is None:
                 file = File(file_type, size, name, self.current_folder)
@@ -262,6 +437,15 @@ class FileSystem():
             print(e)
 
     def remove_file(self, name):
+        """
+        Removes a file from the current folder.
+
+        Args:
+            name (str): The name of the file to remove.
+
+        Raises:
+            NotAFileError: If the item to remove is not a file.
+        """
         try:
             if self.current_folder.get_from_folder(name) is not None:
                 if isinstance(self.current_folder.get_from_folder(name), File):
@@ -273,6 +457,12 @@ class FileSystem():
             print(e)
 
     def change_current_folder(self, folder_name):
+        """
+        Changes the current folder.
+
+        Args:
+            folder_name (str): The name of the folder to change to, or ".." to go up.
+        """
         if folder_name == "..":
             if self.current_folder.parent is not None:
                 self.current_folder = self.current_folder.parent
@@ -286,6 +476,16 @@ class FileSystem():
                 print(f"Folder '{folder_name}' nie istnieje.\n")
 
     def copy_file(self, new_file_name, original_file_name):
+        """
+        Copies a file to the current folder.
+
+        Args:
+            new_file_name (str): The name of the new file.
+            original_file_name (str): The name of the file to copy.
+
+        Raises:
+            FileNotFoundError: If the original file does not exist.
+        """
         if self.current_folder.get_from_folder(original_file_name) is not None:
             original_file = self.current_folder.get_from_folder(original_file_name)
             if not isinstance(original_file, File):
@@ -297,11 +497,37 @@ class FileSystem():
             self.current_folder.add_to_folder(new_file)
 
     def copy_folder(self, original_folder_name, new_folder_name):
+        """
+        Copies a folder to the current folder.
+
+        Args:
+            original_folder_name (str): The name of the folder to copy.
+            new_folder_name (str): The name of the copied folder.
+
+        Raises:
+            FileNotFoundError: If the original folder does not exist.
+        """
         original_folder = self.current_folder.get_from_folder(original_folder_name)
         if not isinstance(original_folder, Folder):
             raise FileNotFoundError(f"Folder '{original_folder_name}' nie istnieje.")
 
         def clone_folder(folder, parent, visited=None):
+            """
+             Recursively clones a folder and its contents.
+
+            This function creates a deep copy of a folder, including all its files
+            and subfolders. It uses a set to detect and handle circular references.
+
+            Args:
+                folder (Folder): The folder to clone.
+                parent (Folder): The parent folder for the cloned folder.
+                visited (set, optional): A set of visited folders to prevent
+                infinite recursion. Defaults to None.
+
+            Returns:
+                Folder or None: The cloned folder, or None if a
+                circular reference is detected.
+            """
             if visited is None:
                 visited = set()
             if id(folder) in visited:
@@ -322,7 +548,28 @@ class FileSystem():
         self.current_folder.add_to_folder(copied_folder)
 
     def count_files_and_folders(self):
+        """
+         Counts the number of files and folders in the current subtree.
+
+        Returns:
+            str: A formatted string showing the number of folders and files.
+        """
         def count_all_files_and_folders_recursive(folder, visited=None):
+            """
+            Recursively counts files and folders within a given folder.
+
+            This function traverses the folder structure and counts the number of files
+            and folders. It uses a set to keep track of visited folders to prevent
+            infinite recursion in case of circular references.
+
+            Args:
+                folder (Folder): The folder to start counting from.
+                visited (set, optional): A set to track visited
+                folders. Defaults to None.
+
+            Returns:
+                tuple: A tuple containing the number of files and the number of folders.
+            """
             if visited is None:
                 visited = set()
             if id(folder) in visited:
@@ -349,7 +596,29 @@ class FileSystem():
         return f"Ilość folderów w poddrzewie wynosi {a} a plików {b}"
 
     def count_size(self):
+        """
+        Counts the total size of files in the current subtree.
+
+        Returns:
+            str: A formatted string showing the total size in bytes.
+        """
         def count_all_files_and_folders_recursive(folder, visited=None):
+            """
+            Recursively calculates the total size of files within a given folder.
+
+            This function traverses the folder structure and
+            sums the sizes of all files.
+            It uses a set to keep track of visited folders to prevent infinite recursion
+            in case of circular references.
+
+            Args:
+                folder (Folder): The folder to start counting from.
+                visited (set, optional): A set to track visited folders.
+                Defaults to None.
+
+            Returns:
+                int: The total size of files in bytes.
+            """
             if visited is None:
                 visited = set()
             if id(folder) in visited:
@@ -366,9 +635,30 @@ class FileSystem():
         return f"Wielkość plików w poddrzewie wynosi łącznie {total_size}B"
 
     def tree(self):
+        """
+        Prints the file system tree structure starting from the current folder.
+
+        Returns:
+            str: An empty string (used to avoid printing
+              None from the recursive function).
+        """
         print(self.current_folder.name)
 
         def print_tree(folder, indent=4, prefix="", visited=None):
+            """
+            Recursively prints the file system tree structure.
+
+            This function traverses the folder structure and prints it in a
+            tree-like format.
+            It uses a set to detect and handle circular references, preventing
+            infinite recursion.
+
+            Args:
+                folder (Folder): The current folder to print.
+                indent (int, optional): The indentation level. Defaults to 4.
+                prefix (str, optional): The prefix for the current line. Defaults to "".
+                visited (set, optional): A set of visited folders. Defaults to None.
+            """
             if visited is None:
                 visited = set()
             if id(folder) in visited:
@@ -395,24 +685,16 @@ class FileSystem():
 
 def main():
     """
-    UI
+    Main function of the file system program.
+
+    This function provides a command-line interface for
+    interacting with the file system.
+    It allows the user to create, remove, copy files and folders,
+    navigate the file system,
+    display the tree structure, and count the
+    number and size of files and folders.
     """
     file_system = FileSystem()
-    file_system.create_file(name="kaczka", file_type="py", size=60)
-    file_system.create_folder("Rzym")
-    file_system.create_folder(name="Bazyl")
-    file_system.change_current_folder("Bazyl")
-    file_system.create_file("ziuta", "py", 90)
-    file_system.create_file("komiks", "py", 50)
-    file_system.create_folder("mapa")
-    file_system.change_current_folder("mapa")
-    file_system.create_folder("manga")
-    file_system.create_folder("taczka")
-    file_system.change_current_folder("taczka")
-    file_system.change_current_folder("..")
-    file_system.change_current_folder("..")
-    file_system.change_current_folder("..")
-    file_system.tree()
     _exit = True
     while _exit:
         print("Co chcesz zrobić?\n")
