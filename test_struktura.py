@@ -102,9 +102,9 @@ def test_remove_from_folder():
     koczkodan = File(file_type="py", size=50, name="koczkodan")
     folder2 = Folder(name="Poboczny", list_of_files=[albatros, koczkodan])
     folder.add_to_folder(folder2)
-    folder.remove_from_folder(albatros)
+    folder.remove_from_folder(albatros.name)
     assert folder.list_of_files == [folder2]
-    folder.remove_from_folder(folder2)
+    folder.remove_from_folder(folder2.name)
     assert folder.list_of_files == []
 
 
@@ -147,7 +147,7 @@ def test_create_file():
 def test_remove_file():
     file_sytem = FileSystem()
     file_sytem.create_file("albatros", "py", 60)
-    file_sytem.remove_file(name="albatros", file_type="py", size=60)
+    file_sytem.remove_file("albatros")
     assert file_sytem.current_folder.list_of_files == []
 
 

@@ -34,6 +34,18 @@ class ParentIsAFileError(Exception):
         self.parent = parent
 
 
+class NotAFileError(Exception):
+    def __init__(self, file):
+        super().__init__("This is not a File")
+        self.file = file
+
+
+class NotAFolderError(Exception):
+    def __init__(self, folder):
+        super().__init__("This is not a Folder")
+        self.folder = folder
+
+
 class Folder():
     """
     Class Folder contains attributes:
@@ -90,12 +102,12 @@ class Folder():
             parent = parent.parent
         return chain
 
-    def remove_from_folder(self, file=None):
-        if not file:
-            raise NoFileError(file)
+    def remove_from_folder(self, file_name=None):
+        if not file_name:
+            raise NoFileError(file_name)
         else:
-            if file in self.list_of_files:
-                self.list_of_files.remove(file)
+            if self.get_from_folder(file_name) is not None:
+                self.list_of_files.remove(self.get_from_folder(file_name))
             else:
                 raise FileNotFoundError("File not found in a list")
 
@@ -187,13 +199,11 @@ class File():
 
     def __eq__(self, other):
         if isinstance(other, File):
-            equal_name = self.name == other.name
-            equal_size = self.size == other.size
-            equal_type = self.file_type == other.file_type
-            equal_parent = (self.parent == other.parent or
-                        (self.parent and other.parent and
-                        self.parent.name == other.parent.name))
-            return equal_name and equal_size and equal_type and equal_parent
+            return (self.name == other.name and
+                    self.size == other.size and
+                    self.file_type == other.file_type and
+                    (self.parent is other.parent or
+                    (self.parent and other.parent and self.parent.name == other.parent.name)))
         return False
 
 
@@ -226,36 +236,36 @@ class FileSystem():
             if self.current_folder.get_from_folder(name) is None:
                 folder = Folder(name=name, parent=self.current_folder)
                 self.current_folder.add_to_folder(folder)
-        except FileNotFoundError:
-            folder = Folder(name=name, parent=self.current_folder)
-            self.current_folder.add_to_folder(folder)
+        except (FileNotFoundError, EmptyNameError, NoFileError) as e:
+            print(e)
 
     def remove_folder(self, name):
         try:
             if self.current_folder.get_from_folder(name) is not None:
-                folder = Folder(name=name, parent=self.current_folder)
-                self.current_folder.remove_from_folder(folder)
-        except FileNotFoundError:
-            folder = Folder(name=name, parent=self.current_folder)
-            self.current_folder.remove_from_folder(folder)
+                if isinstance(self.current_folder.get_from_folder(name), Folder):
+                    self.current_folder.remove_from_folder(name)
+                else:
+                    raise NotAFolderError(name)
+        except (FileNotFoundError, EmptyNameError, NoFileError) as e:
+            print(e)
 
     def create_file(self, name, file_type, size):
         try:
             if self.current_folder.get_from_folder(name) is None:
                 file = File(file_type, size, name, self.current_folder)
                 self.current_folder.add_to_folder(file)
-        except FileNotFoundError:
-            file = File(file_type, size, name, parent=self.current_folder)
-            self.current_folder.add_to_folder(file)
+        except (FileNotFoundError, EmptyNameError, NegativeSizeError, NoSizeError, NoTypeError, NoFileError) as e:
+            print(e)
 
-    def remove_file(self, name, file_type, size):
+    def remove_file(self, name):
         try:
             if self.current_folder.get_from_folder(name) is not None:
-                file = File(file_type, size, name, self.current_folder)
-                self.current_folder.remove_from_folder(file)
-        except FileNotFoundError:
-            file = File(file_type, size, name, self.current_folder)
-            self.current_folder.remove_from_folder(file)
+                if isinstance(self.current_folder.get_from_folder(name), File):
+                    self.current_folder.remove_from_folder(name)
+                else:
+                    raise NotAFileError(name)
+        except (FileNotFoundError, EmptyNameError, NegativeSizeError, NoSizeError, NoTypeError, NoFileError) as e:
+            print(e)
 
     def change_current_folder(self, folder_name):
         if folder_name == "..":
@@ -372,6 +382,9 @@ class FileSystem():
 
 
 def main():
+    """
+    UI
+    """
     file_system = FileSystem()
     file_system.create_file(name="kaczka", file_type="py", size=60)
     file_system.create_folder("Rzym")
@@ -397,7 +410,7 @@ def main():
         ans4 = "4: Zajmij się plikiem.\n"
         ans5 = "5: Wyświetl strukturę.\n"
         ans6 = "6: Zlicz całkowitą liczbę plików i folderów w poddrzewie.\n"
-        ans7 = "7: Zlicz całkowity rozmiar pliku w poddrzewie.\n"
+        ans7 = "7: Zlicz całkowity rozmiar plików w poddrzewie.\n"
         ans8 = "8: Wyjdź z programu.\n"
         answear = input(f"{ans1}{ans2}{ans3}{ans4}{ans5}{ans6}{ans7}{ans8}")
         match answear:
@@ -412,9 +425,12 @@ def main():
                 if not more_than_0_folders:
                     print("\nNie ma folderu po którym można pójść w dół\n")
                 else:
-                    ask = "\npo którym folderze chcesz pójść w dół struktury?\n"
-                    folder = input(ask)
-                    file_system.change_current_folder(folder)
+                    try:
+                        ask = "\npo którym folderze chcesz pójść w dół struktury?\n"
+                        folder = input(ask)
+                        file_system.change_current_folder(folder)
+                    except NoFileError as e:
+                        print(e)
             case '3':
                 print("Co chcesz zrobić?\n")
                 ans1 = "1: Dodaj folder\n"
@@ -429,33 +445,42 @@ def main():
                         more_than_0_folders = True
                 match answear:
                     case '1':
-                        folder_name = input("\nJak chcesz nazwać folder?: ")
-                        while file_system.current_folder.get_from_folder(folder_name) is not None:
-                            print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
-                            folder_name = input("\nPodaj nową nazwę: ")
-                        file_system.create_folder(folder_name)
+                        try:
+                            folder_name = input("\nJak chcesz nazwać folder?: ")
+                            while file_system.current_folder.get_from_folder(folder_name) is not None:
+                                print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
+                                folder_name = input("\nPodaj nową nazwę: ")
+                            file_system.create_folder(folder_name)
+                        except (FileNotFoundError, EmptyNameError, NoFileError) as e:
+                            print(e)
                     case '2':
-                        if not more_than_0_folders:
-                            print("\nNie ma folderu który by można było usunąć\n")
-                        else:
-                            folder = input("\nJaki folder chcesz usunąć?: ")
-                            if file_system.current_folder.get_from_folder(folder) is None:
-                                print("\nNie ma takiego folderu")
+                        try:
+                            if not more_than_0_folders:
+                                print("\nNie ma folderu który by można było usunąć\n")
                             else:
-                                file_system.remove_folder(str(folder))
+                                folder = input("\nJaki folder chcesz usunąć?: ")
+                                if file_system.current_folder.get_from_folder(folder) is None:
+                                    print("\nNie ma takiego folderu")
+                                else:
+                                    file_system.remove_folder(str(folder))
+                        except (NotAFolderError, FileNotFoundError, EmptyNameError, NoFileError) as e:
+                            print(e)
                     case '3':
-                        if not more_than_0_folders:
-                            print("\nNie ma folderu który by można było skopiować\n")
-                        else:
-                            folder = input("\nJaki folder chcesz skopiować?: ")
-                            if file_system.current_folder.get_from_folder(folder) is None:
-                                print("\nNie ma takiego folderu")
+                        try:
+                            if not more_than_0_folders:
+                                print("\nNie ma folderu który by można było skopiować\n")
                             else:
-                                folder_name = input("\nPod jaką nazwą go zapiszesz?: ")
-                                while file_system.current_folder.get_from_folder(folder_name) is not None:
-                                    print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
-                                    folder_name = input("\nPodaj nową nazwę: ")
-                                file_system.copy_folder(folder, folder_name)
+                                folder = input("\nJaki folder chcesz skopiować?: ")
+                                if file_system.current_folder.get_from_folder(folder) is None:
+                                    print("\nNie ma takiego folderu")
+                                else:
+                                    folder_name = input("\nPod jaką nazwą go zapiszesz?: ")
+                                    while file_system.current_folder.get_from_folder(folder_name) is not None:
+                                        print("\nMusi to być nazwa inna od nazwy istniejącego folderu")
+                                        folder_name = input("\nPodaj nową nazwę: ")
+                                    file_system.copy_folder(folder, folder_name)
+                        except (FileNotFoundError, EmptyNameError, NoFileError) as e:
+                            print(e)
                     case _:
                         print("\nNie istnieje taka możliwość\n")
             case '4':
@@ -472,37 +497,44 @@ def main():
                         more_than_0_files = True
                 match answear:
                     case '1':
-                        file_name = input("\nJak chcesz nazwać plik?: ")
-                        while file_system.current_folder.get_from_folder(file_name) is not None:
-                            print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
-                            file_name = input("\nPodaj nową nazwę: ")
-                        file_size = input("\nPodaj wielkość pliku w B: ")
-                        file_type = input("\nPodaj typ pliku: ")
-                        file_system.create_file(file_name, file_type, int(file_size))
+                        try:
+                            file_name = input("\nJak chcesz nazwać plik?: ")
+                            while file_system.current_folder.get_from_folder(file_name) is not None:
+                                print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
+                                file_name = input("\nPodaj nową nazwę: ")
+                            file_size = input("\nPodaj wielkość pliku w B: ")
+                            file_type = input("\nPodaj typ pliku: ")
+                            file_system.create_file(file_name, file_type, int(file_size))
+                        except (FileNotFoundError, EmptyNameError, ValueError, NegativeSizeError, NoSizeError, NoTypeError, NoFileError) as e:
+                            print(e)
                     case '2':
-                        if not more_than_0_files:
-                            print("\nNie ma pliku który by można było usunąć\n")
-                        else:
-                            file = input("\nO jakiej nazwie plik chcesz usunąć?: ")
-                            if file_system.current_folder.get_from_folder(file) is None:
-                                print("\nNie ma takiego pliku")
+                        try:
+                            if not more_than_0_files:
+                                print("\nNie ma pliku który by można było usunąć\n")
                             else:
-                                file_type = input("\nJakiego typu plik chcesz usunąć?: ")
-                                file_size = input("\nJakiej wiekości plik chcesz usunąć?: ")
-                                file_system.remove_file(file, file_type, int(file_size))
+                                file = input("\nO jakiej nazwie plik chcesz usunąć?: ")
+                                if file_system.current_folder.get_from_folder(file) is None:
+                                    print("\nNie ma takiego pliku")
+                                else:
+                                    file_system.remove_file(file)
+                        except (NotAFileError, FileNotFoundError, EmptyNameError, ValueError, NegativeSizeError, NoSizeError, NoTypeError, NoFileError) as e:
+                            print(e)
                     case '3':
-                        if not more_than_0_files:
-                            print("\nNie ma pliku który by można było skopiować\n")
-                        else:
-                            file = input("\nJaki plik chcesz skopiować?: ")
-                            if file_system.current_folder.get_from_folder(file) is None:
-                                print("\nNie ma takiego pliku")
+                        try:
+                            if not more_than_0_files:
+                                print("\nNie ma pliku który by można było skopiować\n")
                             else:
-                                file_name = input("\nPod jaką nazwą go zapiszesz?: ")
-                                while file_system.current_folder.get_from_folder(file_name) is not None:
-                                    print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
-                                    file_name = input("\nPodaj nową nazwę: ")
-                                file_system.copy_file(file_name, file)
+                                file = input("\nJaki plik chcesz skopiować?: ")
+                                if file_system.current_folder.get_from_folder(file) is None:
+                                    print("\nNie ma takiego pliku")
+                                else:
+                                    file_name = input("\nPod jaką nazwą go zapiszesz?: ")
+                                    while file_system.current_folder.get_from_folder(file_name) is not None:
+                                        print("\nMusi to być nazwa inna od nazwy istniejącego pliku")
+                                        file_name = input("\nPodaj nową nazwę: ")
+                                    file_system.copy_file(file_name, file)
+                        except (FileNotFoundError, EmptyNameError, ValueError, NegativeSizeError, NoSizeError, NoTypeError, NoFileError) as e:
+                            print(e)
                     case _:
                         print("\nNie istnieje taka możliwość\n")
             case '5':
