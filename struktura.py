@@ -278,7 +278,7 @@ class File():
         _name (str): The file name.
         _parent (Folder): The parent folder.
 
-        Methods:
+    Methods:
         __str__(): Returns a string representation of the file.
         __eq__(other): Compares two files for equality.
     """
