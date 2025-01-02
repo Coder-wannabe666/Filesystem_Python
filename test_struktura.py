@@ -1,6 +1,6 @@
 from struktura import File, Folder, NoFileError, FileSystem, ParentIsAFileError
-from struktura import NoSizeError, NoTypeError
-from struktura import EmptyNameError, NegativeSizeError
+from struktura import NoSizeError, NoTypeError, NotAFolderError
+from struktura import EmptyNameError, NegativeSizeError, NotAFileError
 import pytest
 
 
@@ -66,6 +66,11 @@ def test_folder_set_up_empty_name():
         Folder()
 
 
+def test_folder_set_up_parent_is_a_file():
+    with pytest.raises(ParentIsAFileError):
+        Folder("WWW", parent=File("kw", 60, "K"))
+
+
 def test_folder_str():
     folder = Folder(name="Główny")
     assert str(folder) == "Folder: Główny"
@@ -82,6 +87,25 @@ def test_add_to_folder():
     assert folder.list_of_files == [albatros, folder2]
 
 
+def test_add_to_folder_no_file():
+    folder = Folder(name="Główny")
+    with pytest.raises(NoFileError):
+        folder.add_to_folder()
+
+
+def test_add_to_folder_same_folder():
+    folder = Folder(name="Główny")
+    with pytest.raises(ValueError):
+        folder.add_to_folder(folder)
+
+
+def test_ancestor_chain():
+    filesystem = FileSystem()
+    filesystem.create_folder("kaczka")
+    filesystem.change_current_folder("kaczka")
+    assert filesystem.current_folder.ancestor_chain() == [filesystem.root]
+
+
 def test_get_from_folder():
     folder = Folder(name="Główny")
     albatros = File(file_type="py", size=60, name="albatros")
@@ -89,10 +113,10 @@ def test_get_from_folder():
     assert folder.get_from_folder("albatros") == albatros
 
 
-def test_add_to_folder_no_file():
+def test_get_from_folder_empty_name():
     folder = Folder(name="Główny")
     with pytest.raises(NoFileError):
-        folder.add_to_folder()
+        folder.get_from_folder("")
 
 
 def test_remove_from_folder():
@@ -130,6 +154,13 @@ def test_folder_eq():
     assert folder == Folder(name="Główny")
 
 
+def test_compare_folders():
+    albatros = File("py", 60, "albatros")
+    folder = Folder(name="Główny", list_of_files=[albatros])
+    folder2 = Folder(name="Główny", list_of_files=[albatros])
+    assert folder._compare_folders(folder1=folder, folder2=folder2, visited=set())
+
+
 def test_file_system_set_up():
     file_system = FileSystem()
     folder_root = Folder("root")
@@ -151,6 +182,13 @@ def test_remove_file():
     assert file_sytem.current_folder.list_of_files == []
 
 
+def test_remove_file_not_a_file():
+    file_sytem = FileSystem()
+    file_sytem.create_folder("albatros")
+    with pytest.raises(NotAFileError):
+        file_sytem.remove_file("albatros")
+
+
 def test_create_folder():
     file_sytem = FileSystem()
     file_sytem.create_folder("albatros")
@@ -163,6 +201,13 @@ def test_remove_folder():
     file_sytem.create_folder("albatros")
     file_sytem.remove_folder("albatros")
     assert file_sytem.current_folder.list_of_files == []
+
+
+def test_remove_folder_not_a_folder():
+    file_system = FileSystem()
+    file_system.create_file("albatros", "py", 60)
+    with pytest.raises(NotAFolderError):
+        file_system.remove_folder("albatros")
 
 
 def test_change_current_folder():

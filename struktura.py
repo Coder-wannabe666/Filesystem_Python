@@ -151,7 +151,7 @@ class Folder():
             file (File or Folder): The file or folder object to add.
 
         Raises:
-            NoFileError: If the `file` argument is None.
+            NoFileError: If the 'file' argument is None.
             ValueError: If attempting to add a folder
             to itself or create a circular reference.
         """
@@ -181,7 +181,7 @@ class Folder():
             file_name (str): The name of the file or folder to remove.
 
         Raises:
-            NoFileError: If the `file_name` argument is None.
+            NoFileError: If the 'file_name' argument is None.
             FileNotFoundError: If the file or folder is not found.
         """
         if not file_name:
@@ -200,7 +200,7 @@ class Folder():
             name (str): The name of the file or folder to retrieve.
 
         Raises:
-            NoFileError: If the `name` argument is None.
+            NoFileError: If the 'name' argument is None.
 
         Returns:
             File or Folder or None: The file or folder object, or None if not found.
