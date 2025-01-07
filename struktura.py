@@ -214,7 +214,8 @@ class Folder():
             return None
 
     def __eq__(self, other):
-        """Compares two folders for content and structure equality.
+        """
+        Compares two folders for content and structure equality.
 
         This method checks if two folders have the same name,
         contain the same files and folders (recursively), and have the same parent.
@@ -232,7 +233,8 @@ class Folder():
         return False
 
     def _compare_folders(self, folder1, folder2, visited):
-        """Helper function for folder comparison to handle circular references.
+        """
+        Helper function for folder comparison to handle circular references.
 
         This recursive function compares two folders and their contents. It uses a set
         to keep track of visited folder pairs to prevent infinite recursion in case of
@@ -513,7 +515,7 @@ class FileSystem():
 
         def clone_folder(folder, parent, visited=None):
             """
-             Recursively clones a folder and its contents.
+            Recursively clones a folder and its contents.
 
             This function creates a deep copy of a folder, including all its files
             and subfolders. It uses a set to detect and handle circular references.
@@ -549,7 +551,7 @@ class FileSystem():
 
     def count_files_and_folders(self):
         """
-         Counts the number of files and folders in the current subtree.
+        Counts the number of files and folders in the current subtree.
 
         Returns:
             str: A formatted string showing the number of folders and files.

@@ -36,7 +36,7 @@ Klasa NotAFolderError:
 Klasa Folder:
     Klasa tworząca folder w systemie plików
 
-    Każda instacja klasy zawiera takie atrybuty jak:
+    Każda instancja klasy zawiera takie atrybuty jak:
         Lista plików pod tym folderem
         Jego parent
         Jego nazwa
@@ -129,8 +129,8 @@ Refleksja:
     Udało sie wykonać strukturę drzewiastą zgodną z zadanym zadaniem
 
     Nieprzewidzianymi przeszkodami były głównie błedy rekursji, max depth
-    Udało sie je rozwiązać po dlugich godzinach stosując dodatkową metodę porównywania folderów w klasie Folder
+    Udało sie je rozwiązać po długich godzinach stosując dodatkową metodę porównywania folderów w klasie Folder
 
-    Pozostałe przeszkody polegały na obsludze błędów
+    Pozostałe przeszkody polegały na obsłudze błędów
 
     W pierwszym planie na rozwiązanie problemu nie było klasy FileSystem którą dodałem w późniejszych commitach aby łatwiej reprezentować system plików z rootem
